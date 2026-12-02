@@ -17,7 +17,6 @@ import Projects from './components/Projects'
 import Experience from './components/Experience'
 import Footer from './components/Footer'
 import CommandPalette from './components/CommandPalette'
-import AIAssistant from './components/AIAssistant'
 import ResumeModal from './components/ResumeModal'
 import NotFound from './components/NotFound'
 
@@ -54,7 +53,6 @@ function PortfolioHome({ theme, toggleTheme }) {
   const activeSection = useActiveSection(sectionIds)
 
   const [commandOpen, setCommandOpen] = useState(false)
-  const [assistantOpen, setAssistantOpen] = useState(false)
   const [resumeOpen, setResumeOpen] = useState(false)
   const [selectedProjectId, setSelectedProjectId] = useState(null)
   const [toast, setToast] = useState('')
@@ -148,11 +146,6 @@ function PortfolioHome({ theme, toggleTheme }) {
 
       <Footer onBrandSecretClick={handleBrandSecretClick} onNotify={showToast} />
 
-      <AIAssistant
-        open={assistantOpen}
-        onToggle={() => setAssistantOpen((prev) => !prev)}
-      />
-
       <CommandPalette
         open={commandOpen}
         onClose={() => setCommandOpen(false)}
@@ -160,7 +153,6 @@ function PortfolioHome({ theme, toggleTheme }) {
         onToggleTheme={toggleTheme}
         onOpenResume={handleOpenResume}
         onSelectProject={(id) => setSelectedProjectId(id)}
-        onOpenAssistant={() => setAssistantOpen(true)}
       />
 
       <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />

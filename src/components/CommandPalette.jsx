@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Bot,
   Compass,
   FileDown,
   FolderGit2,
@@ -19,7 +18,6 @@ export default function CommandPalette({
   onToggleTheme,
   onOpenResume,
   onSelectProject,
-  onOpenAssistant,
 }) {
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
@@ -76,20 +74,10 @@ export default function CommandPalette({
           onOpenResume()
         },
       },
-      {
-        id: 'util-assistant',
-        label: 'Open "Ask Darshan" Assistant',
-        group: 'Actions',
-        icon: Bot,
-        run: () => {
-          onClose()
-          onOpenAssistant()
-        },
-      },
     ]
 
     return [...utilityActions, ...navActions, ...projectActions]
-  }, [theme, onToggleTheme, onOpenResume, onSelectProject, onOpenAssistant, onClose])
+  }, [theme, onToggleTheme, onOpenResume, onSelectProject, onClose])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
