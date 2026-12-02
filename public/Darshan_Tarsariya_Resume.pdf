@@ -1,0 +1,96 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 5519 >>
+stream
+BT /F2 22 Tf 0.16 0.3 0.72 rg 48 795 Td (DARSHAN TARSARIYA) Tj ET
+BT /F2 9 Tf 0.18 0.32 0.72 rg 355 801 Td (CONTACT INFO) Tj ET
+BT /F1 8.5 Tf 0.08 0.1 0.16 rg 355 789 Td (Email: darshantarsariya4@gmail.com) Tj ET
+BT /F1 8.5 Tf 0.08 0.1 0.16 rg 355 777 Td (Mobile: +91 9313401260) Tj ET
+BT /F1 8.5 Tf 0.08 0.1 0.16 rg 355 765 Td (Address: Surat, Gujarat, India) Tj ET
+BT /F2 12 Tf 0.08 0.1 0.16 rg 48 775 Td (ASPIRING FULL STACK WEB DEVELOPER) Tj ET
+BT /F1 9 Tf 0.3 0.35 0.45 rg 48 761 Td (Web Developer Intern @ Firevy.co \(Starting December 2026 | 6 Months\)) Tj ET
+BT /F2 11 Tf 0.18 0.32 0.72 rg 48 737 Td (PERSONAL PROFILE) Tj ET
+0.7 w 0.75 0.8 0.9 RG 48 732 m 547 732 l S
+BT /F1 9.5 Tf 0.08 0.1 0.16 rg 48 718 Td (Motivated BCA student and aspiring Full Stack Web Developer with hands-on experience in building) Tj ET
+BT /F1 9.5 Tf 0.08 0.1 0.16 rg 48 705 Td (responsive web interfaces and JavaScript-based projects. Passionate about modern web) Tj ET
+BT /F1 9.5 Tf 0.08 0.1 0.16 rg 48 692 Td (applications, solving problems, and turning ideas into functional digital experiences.) Tj ET
+BT /F2 11 Tf 0.18 0.32 0.72 rg 48 665 Td (EXPERIENCE) Tj ET
+0.7 w 0.75 0.8 0.9 RG 48 660 m 547 660 l S
+BT /F2 10 Tf 0.08 0.1 0.16 rg 48 646 Td (Web Developer Intern - Firevy.co) Tj ET
+BT /F1 9 Tf 0.3 0.35 0.45 rg 415 646 Td (Dec 2026 | 6 Months) Tj ET
+BT /F1 9.5 Tf 0.08 0.1 0.16 rg 48 633 Td (Learning and contributing to frontend and backend web development through practical development) Tj ET
+BT /F1 9.5 Tf 0.08 0.1 0.16 rg 48 620 Td (tasks.) Tj ET
+BT /F2 11 Tf 0.18 0.32 0.72 rg 48 593 Td (PROJECTS) Tj ET
+0.7 w 0.75 0.8 0.9 RG 48 588 m 547 588 l S
+BT /F2 9.8 Tf 0.08 0.1 0.16 rg 48 574 Td (1. Cortex Pay - Smart HR & Payroll Management System \(Group Project\)) Tj ET
+BT /F1 8.6 Tf 0.25 0.32 0.45 rg 58 562 Td (Technologies: React.js, Node.js, Express.js, MongoDB, JWT | Role: Backend Development) Tj ET
+BT /F1 9 Tf 0.08 0.1 0.16 rg 58 550 Td (Worked on backend server setup, database connection, API development, and JWT authentication) Tj ET
+BT /F1 9 Tf 0.08 0.1 0.16 rg 58 537 Td (as part of a group project.) Tj ET
+BT /F2 9.8 Tf 0.08 0.1 0.16 rg 48 521 Td (2. Habit Tracker \(Web Application\)) Tj ET
+BT /F1 8.6 Tf 0.25 0.32 0.45 rg 58 509 Td (Technologies: Node.js, Express.js, MongoDB, JWT | GitHub: github.com/DTARSARIYA/hebit_treker) Tj ET
+BT /F1 9 Tf 0.08 0.1 0.16 rg 58 497 Td (Built a web application for managing daily habits with authenticated user accounts and) Tj ET
+BT /F1 9 Tf 0.08 0.1 0.16 rg 58 484 Td (persistent MongoDB storage.) Tj ET
+BT /F2 9.8 Tf 0.08 0.1 0.16 rg 48 468 Td (3. Mini Book Shop \(Frontend Project\)) Tj ET
+BT /F1 8.6 Tf 0.25 0.32 0.45 rg 58 456 Td (Technologies: HTML5, CSS3, JavaScript | Live: dtarsariya.github.io/MINI-BOOK-SHOP/) Tj ET
+BT /F1 9 Tf 0.08 0.1 0.16 rg 58 444 Td (Responsive mini book shop website where users can browse books by category, search, view) Tj ET
+BT /F1 9 Tf 0.08 0.1 0.16 rg 58 431 Td (details, and manage a cart.) Tj ET
+BT /F2 9.8 Tf 0.08 0.1 0.16 rg 48 415 Td (4. Balls Game \(JavaScript Game\)) Tj ET
+BT /F1 8.6 Tf 0.25 0.32 0.45 rg 58 403 Td (Technologies: HTML5, CSS3, JavaScript | Live: dtarsariya.github.io/Balls_game/) Tj ET
+BT /F1 9 Tf 0.08 0.1 0.16 rg 58 391 Td (Interactive browser game with animated ball movement, basic collision handling, and user) Tj ET
+BT /F1 9 Tf 0.08 0.1 0.16 rg 58 378 Td (interaction deployed on GitHub Pages.) Tj ET
+BT /F2 9.8 Tf 0.08 0.1 0.16 rg 48 362 Td (5. Personal Landing Page \(Frontend Project\)) Tj ET
+BT /F1 8.6 Tf 0.25 0.32 0.45 rg 58 350 Td (Technologies: HTML5, CSS3, JavaScript | Live: dtarsariya.github.io/my-landing-page/) Tj ET
+BT /F1 9 Tf 0.08 0.1 0.16 rg 58 338 Td (Responsive personal website focused on clean visual hierarchy and mobile-friendly layouts.) Tj ET
+BT /F2 11 Tf 0.18 0.32 0.72 rg 48 308 Td (SKILLS) Tj ET
+0.7 w 0.75 0.8 0.9 RG 48 303 m 547 303 l S
+BT /F2 9.2 Tf 0.08 0.1 0.16 rg 48 289 Td (Frontend:) Tj ET
+BT /F1 9.2 Tf 0.08 0.1 0.16 rg 136 289 Td (HTML5, CSS3, JavaScript \(ES6+\), React.js \(Learning\), jQuery) Tj ET
+BT /F2 9.2 Tf 0.08 0.1 0.16 rg 48 276 Td (Backend:) Tj ET
+BT /F1 9.2 Tf 0.08 0.1 0.16 rg 136 276 Td (Node.js, Express.js, REST APIs \(Practical Experience\)) Tj ET
+BT /F2 9.2 Tf 0.08 0.1 0.16 rg 48 263 Td (Databases:) Tj ET
+BT /F1 9.2 Tf 0.08 0.1 0.16 rg 136 263 Td (MongoDB, SQL, SQLite) Tj ET
+BT /F2 9.2 Tf 0.08 0.1 0.16 rg 48 250 Td (Tools & Languages:) Tj ET
+BT /F1 9.2 Tf 0.08 0.1 0.16 rg 144 250 Td (Git, GitHub, VS Code, C, C++, Java, Python) Tj ET
+BT /F2 11 Tf 0.18 0.32 0.72 rg 48 228 Td (EDUCATION) Tj ET
+0.7 w 0.75 0.8 0.9 RG 48 223 m 547 223 l S
+BT /F2 9.5 Tf 0.08 0.1 0.16 rg 48 209 Td (Bachelor of Computer Applications \(BCA\) - 2nd Year \(Running\)) Tj ET
+BT /F1 9 Tf 0.08 0.1 0.16 rg 445 209 Td (2024-25 | CGPA: 7.50) Tj ET
+BT /F1 9 Tf 0.3 0.35 0.45 rg 48 197 Td (Sutex Bank College of Computer Applications & Science, Surat) Tj ET
+BT /F1 9 Tf 0.08 0.1 0.16 rg 48 183 Td (12th \(HSC\) - 2024 | BAPS Swaminarayan Vidhyamandir | 81.07%) Tj ET
+BT /F1 9 Tf 0.08 0.1 0.16 rg 48 171 Td (10th \(SSC\) - 2022 | BAPS Swaminarayan Vidhyamandir | 83.17%) Tj ET
+BT /F2 11 Tf 0.18 0.32 0.72 rg 48 149 Td (LANGUAGES & PROFILES) Tj ET
+0.7 w 0.75 0.8 0.9 RG 48 144 m 547 144 l S
+BT /F1 9 Tf 0.08 0.1 0.16 rg 48 130 Td (Languages: Gujarati, Hindi, English) Tj ET
+BT /F1 9 Tf 0.08 0.1 0.16 rg 48 118 Td (GitHub: https://github.com/DTARSARIYA) Tj ET
+BT /F1 9 Tf 0.08 0.1 0.16 rg 48 106 Td (LinkedIn: https://www.linkedin.com/in/darshan-tarsariya-36a656395) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000005822 00000 n 
+0000005892 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+5967
+%%EOF
