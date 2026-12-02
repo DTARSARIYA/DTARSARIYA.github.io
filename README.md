@@ -10,7 +10,7 @@ A modern, responsive developer portfolio built with **React.js**, **Vite**, **Ta
 - **Featured Projects**: Filterable and searchable project cards (Cortex Pay, Habit Tracker, Personal Landing Page) with architecture previews and detail modals.
 - **Live GitHub Integration**: Fetches public profile, repositories, and recent activity via the GitHub REST API with skeletons and fallback handling.
 - **Command Palette (`Ctrl + K` / `Cmd + K`)**: Keyboard-accessible navigation, theme switching, resume access, and quick actions.
-- **Additional Polish**: Dark/Light theme toggle, custom desktop cursor, scroll progress bar, loading screen, reduced-motion support, 404 route, and Easter egg interactions.
+- **Additional Polish**: Dark/Light theme toggle, scroll progress bar, loading screen, reduced-motion support, 404 route, and Easter egg interactions.
 
 ## Configuration
 

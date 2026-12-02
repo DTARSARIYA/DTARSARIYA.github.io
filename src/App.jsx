@@ -7,7 +7,6 @@ import { useTheme } from './hooks/useTheme'
 import { useActiveSection } from './hooks/useActiveSection'
 import LoadingScreen from './components/LoadingScreen'
 import BackgroundCanvas from './components/BackgroundCanvas'
-import CustomCursor from './components/CustomCursor'
 import ScrollProgress from './components/ScrollProgress'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
@@ -183,7 +182,6 @@ export default function App() {
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <LoadingScreen />
       <BackgroundCanvas theme={theme} />
-      <CustomCursor />
 
       <Routes>
         <Route
