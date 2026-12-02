@@ -5,7 +5,7 @@ import { portfolioData } from '../data/portfolio'
 import { usePrefersReducedMotion } from '../hooks/useReducedMotion'
 import InteractiveDeveloperCard from './InteractiveDeveloperCard'
 
-export default function Hero({ onNotify }) {
+export default function Hero({ onNotify, onOpenCommandPalette }) {
   const heroRef = useRef(null)
   const reducedMotion = usePrefersReducedMotion()
 
@@ -174,11 +174,11 @@ export default function Hero({ onNotify }) {
 
               <button
                 type="button"
-                onClick={() => scrollTo('terminal')}
+                onClick={onOpenCommandPalette}
                 className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-500 dark:text-slate-400 hover:text-purple-600 dark:hover:text-cyan-300 transition-colors"
               >
                 <Sparkles className="h-3.5 w-3.5 text-purple-500" />
-                Try interactive terminal or press Ctrl+K
+                Press Ctrl+K for quick command palette
               </button>
             </div>
           </div>

@@ -23,7 +23,6 @@ import NotFound from './components/NotFound'
 
 // Lazy load heavier interactive sections below the fold
 const GitHubStats = lazy(() => import('./components/GitHubStats'))
-const DeveloperTerminal = lazy(() => import('./components/DeveloperTerminal'))
 const Contact = lazy(() => import('./components/Contact'))
 
 const KONAMI_SEQUENCE = [
@@ -132,7 +131,7 @@ function PortfolioHome({ theme, toggleTheme }) {
       />
 
       <main>
-        <Hero onNotify={showToast} />
+        <Hero onNotify={showToast} onOpenCommandPalette={() => setCommandOpen(true)} />
         <About />
         <Skills />
         <Projects
@@ -143,7 +142,6 @@ function PortfolioHome({ theme, toggleTheme }) {
         <Experience />
         <Suspense fallback={<SectionFallback />}>
           <GitHubStats />
-          <DeveloperTerminal />
           <Contact onNotify={showToast} />
         </Suspense>
       </main>

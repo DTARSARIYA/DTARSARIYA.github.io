@@ -9,7 +9,6 @@ import {
   Moon,
   Search,
   Sun,
-  Terminal,
 } from 'lucide-react'
 import { projectsData } from '../data/projects'
 
@@ -41,7 +40,6 @@ export default function CommandPalette({
       { id: 'nav-projects', label: 'Go to Projects', group: 'Navigation', icon: FolderGit2, run: () => scrollTo('projects') },
       { id: 'nav-experience', label: 'Go to Experience', group: 'Navigation', icon: Compass, run: () => scrollTo('experience') },
       { id: 'nav-github', label: 'Go to GitHub Activity', group: 'Navigation', icon: Compass, run: () => scrollTo('github') },
-      { id: 'nav-terminal', label: 'Open Developer Terminal', group: 'Navigation', icon: Terminal, run: () => scrollTo('terminal') },
       { id: 'nav-contact', label: 'Open Contact Section', group: 'Navigation', icon: Mail, run: () => scrollTo('contact') },
     ]
 
