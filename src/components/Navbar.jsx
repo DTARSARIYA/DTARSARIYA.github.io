@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Command, FileDown, Menu, X } from 'lucide-react'
-import { portfolioData } from '../data/portfolio'
+import { usePortfolio } from '../context/PortfolioContext'
 import ThemeToggle from './ThemeToggle'
 
 export default function Navbar({
@@ -12,8 +12,13 @@ export default function Navbar({
   onOpenResume,
   onBrandSecretClick,
 }) {
+  const { profile, settings, orderedSections } = usePortfolio()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+
+  const navLinks = orderedSections.filter((s) => s.visible !== false)
+  const logoText = settings?.logoText || profile?.brandLogo || 'DT.'
+  const showResume = profile?.resume?.showResumeButton !== false
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -42,7 +47,6 @@ export default function Navbar({
         className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8 h-16 sm:h-18"
         aria-label="Primary Navigation"
       >
-        {/* Logo */}
         <a
           href="#home"
           onClick={(e) => {
@@ -51,19 +55,18 @@ export default function Navbar({
             onBrandSecretClick?.()
           }}
           className="group flex items-center gap-2 font-display text-2xl font-bold tracking-tight"
-          aria-label="Darshan Tarsariya Home"
+          aria-label={`${profile?.name || 'Portfolio'} Home`}
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-purple-500/40 bg-purple-500/10 text-base font-bold bg-gradient-to-r from-purple-500 via-blue-500 to-cyan-400 bg-clip-text text-transparent group-hover:border-cyan-400/70 transition-colors">
-            {portfolioData.brandLogo}
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-purple-500/40 bg-purple-500/10 text-base font-bold cms-gradient-text group-hover:border-cyan-400/70 transition-colors">
+            {logoText}
           </span>
           <span className="hidden sm:inline text-sm font-mono font-medium text-slate-600 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
             darshan.dev
           </span>
         </a>
 
-        {/* Desktop Nav Links */}
         <ul className="hidden lg:flex items-center gap-1 rounded-full border border-slate-200/80 dark:border-slate-800/90 bg-white/60 dark:bg-slate-900/60 px-2 py-1 backdrop-blur-md">
-          {portfolioData.navLinks.map((link) => {
+          {navLinks.map((link) => {
             const isActive = activeSection === link.id
             return (
               <li key={link.id}>
@@ -83,7 +86,7 @@ export default function Navbar({
                     <motion.span
                       layoutId="active-nav-pill"
                       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 shadow-[0_0_16px_rgba(139,92,246,0.4)]"
+                      className="absolute inset-0 -z-10 rounded-full cms-gradient-bg shadow-[0_0_16px_rgba(139,92,246,0.4)]"
                     />
                   )}
                   {link.label}
@@ -93,7 +96,6 @@ export default function Navbar({
           })}
         </ul>
 
-        {/* Right Controls */}
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -107,16 +109,17 @@ export default function Navbar({
 
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
 
-          <button
-            type="button"
-            onClick={onOpenResume}
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-500 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-[0_4px_20px_rgba(124,58,237,0.3)] hover:opacity-95 transition-opacity"
-          >
-            <FileDown className="h-4 w-4" />
-            <span>Resume</span>
-          </button>
+          {showResume && (
+            <button
+              type="button"
+              onClick={onOpenResume}
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl cms-gradient-bg px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-[0_4px_20px_rgba(124,58,237,0.3)] hover:opacity-95 transition-opacity"
+            >
+              <FileDown className="h-4 w-4" />
+              <span>Resume</span>
+            </button>
+          )}
 
-          {/* Mobile Menu Toggle */}
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
@@ -129,7 +132,6 @@ export default function Navbar({
         </div>
       </nav>
 
-      {/* Mobile Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -140,7 +142,7 @@ export default function Navbar({
             className="overflow-hidden border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#070a17]/95 backdrop-blur-xl lg:hidden"
           >
             <div className="mx-auto max-w-7xl px-4 py-4 space-y-2">
-              {portfolioData.navLinks.map((link) => {
+              {navLinks.map((link) => {
                 const isActive = activeSection === link.id
                 return (
                   <a
@@ -152,7 +154,7 @@ export default function Navbar({
                     }}
                     className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
                       isActive
-                        ? 'bg-gradient-to-r from-purple-600/90 to-blue-600/90 text-white'
+                        ? 'cms-gradient-bg text-white'
                         : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
                     }`}
                   >
@@ -163,17 +165,19 @@ export default function Navbar({
               })}
 
               <div className="pt-2 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false)
-                    onOpenResume()
-                  }}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-4 py-2.5 text-sm font-semibold text-white"
-                >
-                  <FileDown className="h-4 w-4" />
-                  <span>Resume</span>
-                </button>
+                {showResume && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false)
+                      onOpenResume()
+                    }}
+                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl cms-gradient-bg px-4 py-2.5 text-sm font-semibold text-white"
+                  >
+                    <FileDown className="h-4 w-4" />
+                    <span>Resume</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {

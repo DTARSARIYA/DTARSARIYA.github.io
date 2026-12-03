@@ -1,10 +1,11 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Sparkles } from 'lucide-react'
-import { portfolioData } from './data/portfolio'
+import { AlertCircle, RefreshCw, Sparkles } from 'lucide-react'
 import { useTheme } from './hooks/useTheme'
 import { useActiveSection } from './hooks/useActiveSection'
+import { AuthProvider } from './context/AuthContext'
+import { PortfolioProvider, usePortfolio } from './context/PortfolioContext'
 import LoadingScreen from './components/LoadingScreen'
 import BackgroundCanvas from './components/BackgroundCanvas'
 import ScrollProgress from './components/ScrollProgress'
@@ -18,8 +19,9 @@ import Footer from './components/Footer'
 import CommandPalette from './components/CommandPalette'
 import ResumeModal from './components/ResumeModal'
 import NotFound from './components/NotFound'
+import AdminLogin from './pages/admin/AdminLogin'
+import AdminDashboard from './pages/admin/AdminDashboard'
 
-// Lazy load heavier interactive sections below the fold
 const GitHubStats = lazy(() => import('./components/GitHubStats'))
 const Contact = lazy(() => import('./components/Contact'))
 
@@ -45,11 +47,19 @@ function SectionFallback() {
 }
 
 function PortfolioHome({ theme, toggleTheme }) {
-  const sectionIds = useMemo(
-    () => portfolioData.navLinks.map((n) => n.id),
-    []
+  const {
+    profile,
+    orderedSections,
+    loading,
+    error,
+    refetchPortfolio,
+  } = usePortfolio()
+
+  const visibleSectionIds = useMemo(
+    () => orderedSections.filter((s) => s.visible !== false).map((s) => s.id),
+    [orderedSections]
   )
-  const activeSection = useActiveSection(sectionIds)
+  const activeSection = useActiveSection(visibleSectionIds)
 
   const [commandOpen, setCommandOpen] = useState(false)
   const [resumeOpen, setResumeOpen] = useState(false)
@@ -85,7 +95,6 @@ function PortfolioHome({ theme, toggleTheme }) {
     setResumeOpen(true)
   }, [])
 
-  // Keyboard shortcuts: Ctrl+K / Cmd+K for Command Palette + Konami Code Easter Egg
   useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -110,6 +119,48 @@ function PortfolioHome({ theme, toggleTheme }) {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [triggerEasterEgg])
 
+  const renderSectionById = (id) => {
+    switch (id) {
+      case 'home':
+        return (
+          <Hero
+            key="home"
+            onNotify={showToast}
+            onOpenCommandPalette={() => setCommandOpen(true)}
+          />
+        )
+      case 'about':
+        return <About key="about" />
+      case 'skills':
+        return <Skills key="skills" />
+      case 'projects':
+        return (
+          <Projects
+            key="projects"
+            externalSelectedProjectId={selectedProjectId}
+            onClearExternalProject={() => setSelectedProjectId(null)}
+            onNotify={showToast}
+          />
+        )
+      case 'experience':
+        return <Experience key="experience" />
+      case 'github':
+        return (
+          <Suspense key="github" fallback={<SectionFallback />}>
+            <GitHubStats />
+          </Suspense>
+        )
+      case 'contact':
+        return (
+          <Suspense key="contact" fallback={<SectionFallback />}>
+            <Contact onNotify={showToast} />
+          </Suspense>
+        )
+      default:
+        return null
+    }
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -128,19 +179,34 @@ function PortfolioHome({ theme, toggleTheme }) {
       />
 
       <main>
-        <Hero onNotify={showToast} onOpenCommandPalette={() => setCommandOpen(true)} />
-        <About />
-        <Skills />
-        <Projects
-          externalSelectedProjectId={selectedProjectId}
-          onClearExternalProject={() => setSelectedProjectId(null)}
-          onNotify={showToast}
-        />
-        <Experience />
-        <Suspense fallback={<SectionFallback />}>
-          <GitHubStats />
-          <Contact onNotify={showToast} />
-        </Suspense>
+        {loading && !profile ? (
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 space-y-8">
+            <div className="glass-card rounded-3xl h-80 animate-pulse" />
+            <div className="glass-card rounded-3xl h-52 animate-pulse" />
+          </div>
+        ) : error && !profile ? (
+          <div className="mx-auto max-w-2xl px-4 py-24">
+            <div className="glass-card-strong glow-border rounded-3xl p-8 text-center space-y-4">
+              <AlertCircle className="h-10 w-10 text-amber-400 mx-auto" />
+              <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+                Unable to load portfolio data
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-slate-300">{error}</p>
+              <button
+                type="button"
+                onClick={refetchPortfolio}
+                className="inline-flex items-center gap-2 rounded-xl cms-gradient-bg px-5 py-2.5 text-sm font-semibold text-white"
+              >
+                <RefreshCw className="h-4 w-4" />
+                Retry Connection
+              </button>
+            </div>
+          </div>
+        ) : (
+          orderedSections
+            .filter((sec) => sec.visible !== false)
+            .map((sec) => renderSectionById(sec.id))
+        )}
       </main>
 
       <Footer onBrandSecretClick={handleBrandSecretClick} onNotify={showToast} />
@@ -156,7 +222,6 @@ function PortfolioHome({ theme, toggleTheme }) {
 
       <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
 
-      {/* Global Toast Notification */}
       <AnimatePresence>
         {toast && (
           <motion.div
@@ -176,20 +241,29 @@ function PortfolioHome({ theme, toggleTheme }) {
 }
 
 export default function App() {
-  const { theme, toggleTheme } = useTheme()
+  const { theme, toggleTheme, syncDefaultTheme } = useTheme()
 
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <LoadingScreen />
-      <BackgroundCanvas theme={theme} />
+      <AuthProvider>
+        <PortfolioProvider onSyncDefaultTheme={syncDefaultTheme}>
+          <LoadingScreen />
+          <BackgroundCanvas theme={theme} />
 
-      <Routes>
-        <Route
-          path="/"
-          element={<PortfolioHome theme={theme} toggleTheme={toggleTheme} />}
-        />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+          <Routes>
+            <Route
+              path="/"
+              element={<PortfolioHome theme={theme} toggleTheme={toggleTheme} />}
+            />
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route
+              path="/admin"
+              element={<AdminDashboard theme={theme} onToggleTheme={toggleTheme} />}
+            />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </PortfolioProvider>
+      </AuthProvider>
     </BrowserRouter>
   )
 }

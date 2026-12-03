@@ -9,7 +9,7 @@ import {
   Search,
   Sun,
 } from 'lucide-react'
-import { projectsData } from '../data/projects'
+import { usePortfolio } from '../context/PortfolioContext'
 
 export default function CommandPalette({
   open,
@@ -19,6 +19,7 @@ export default function CommandPalette({
   onOpenResume,
   onSelectProject,
 }) {
+  const { projects, orderedSections, profile } = usePortfolio()
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const inputRef = useRef(null)
@@ -31,27 +32,29 @@ export default function CommandPalette({
   }
 
   const actions = useMemo(() => {
-    const navActions = [
-      { id: 'nav-home', label: 'Go to Home', group: 'Navigation', icon: Compass, run: () => scrollTo('home') },
-      { id: 'nav-about', label: 'Go to About Me', group: 'Navigation', icon: Compass, run: () => scrollTo('about') },
-      { id: 'nav-skills', label: 'Go to Skills', group: 'Navigation', icon: Compass, run: () => scrollTo('skills') },
-      { id: 'nav-projects', label: 'Go to Projects', group: 'Navigation', icon: FolderGit2, run: () => scrollTo('projects') },
-      { id: 'nav-experience', label: 'Go to Experience', group: 'Navigation', icon: Compass, run: () => scrollTo('experience') },
-      { id: 'nav-github', label: 'Go to GitHub Activity', group: 'Navigation', icon: Compass, run: () => scrollTo('github') },
-      { id: 'nav-contact', label: 'Open Contact Section', group: 'Navigation', icon: Mail, run: () => scrollTo('contact') },
-    ]
-
-    const projectActions = projectsData.map((p) => ({
-      id: `proj-${p.id}`,
-      label: `Open Project: ${p.title}`,
-      group: 'Projects',
-      icon: FolderGit2,
-      run: () => {
-        onClose()
-        scrollTo('projects')
-        setTimeout(() => onSelectProject?.(p.id), 150)
-      },
+    const visibleSections = orderedSections.filter((s) => s.visible !== false)
+    const navActions = visibleSections.map((sec) => ({
+      id: `nav-${sec.id}`,
+      label: `Go to ${sec.label}`,
+      group: 'Navigation',
+      icon: sec.id === 'projects' ? FolderGit2 : sec.id === 'contact' ? Mail : Compass,
+      run: () => scrollTo(sec.id),
     }))
+
+    const projectActions = (projects || []).map((p) => {
+      const pid = p._id || p.id
+      return {
+        id: `proj-${pid}`,
+        label: `Open Project: ${p.title}`,
+        group: 'Projects',
+        icon: FolderGit2,
+        run: () => {
+          onClose()
+          scrollTo('projects')
+          setTimeout(() => onSelectProject?.(pid), 150)
+        },
+      }
+    })
 
     const utilityActions = [
       {
@@ -64,20 +67,24 @@ export default function CommandPalette({
           onClose()
         },
       },
-      {
-        id: 'util-resume',
-        label: 'View / Download Resume',
-        group: 'Actions',
-        icon: FileDown,
-        run: () => {
-          onClose()
-          onOpenResume()
-        },
-      },
+      ...(profile?.resume?.showResumeButton !== false
+        ? [
+            {
+              id: 'util-resume',
+              label: 'View / Download Resume',
+              group: 'Actions',
+              icon: FileDown,
+              run: () => {
+                onClose()
+                onOpenResume()
+              },
+            },
+          ]
+        : []),
     ]
 
     return [...utilityActions, ...navActions, ...projectActions]
-  }, [theme, onToggleTheme, onOpenResume, onSelectProject, onClose])
+  }, [orderedSections, projects, profile, theme, onToggleTheme, onOpenResume, onSelectProject, onClose])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -139,7 +146,6 @@ export default function CommandPalette({
             onClick={(e) => e.stopPropagation()}
             className="glass-card-strong glow-border w-full max-w-xl overflow-hidden rounded-2xl shadow-2xl"
           >
-            {/* Search Bar */}
             <div className="flex items-center gap-3 border-b border-slate-200/70 dark:border-slate-800 px-4 py-3.5">
               <Search className="h-4 w-4 text-purple-500" />
               <input
@@ -159,7 +165,6 @@ export default function CommandPalette({
               </kbd>
             </div>
 
-            {/* Results List */}
             <div className="max-h-80 overflow-y-auto p-2 space-y-1">
               {filtered.length === 0 ? (
                 <div className="py-8 text-center text-sm text-slate-500">
@@ -177,7 +182,7 @@ export default function CommandPalette({
                       onClick={item.run}
                       className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm transition-colors ${
                         isActive
-                          ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white'
+                          ? 'cms-gradient-bg text-white'
                           : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70'
                       }`}
                     >

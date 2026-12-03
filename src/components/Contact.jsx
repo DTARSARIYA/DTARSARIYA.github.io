@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import emailjs from '@emailjs/browser'
 import { motion } from 'framer-motion'
 import {
   AlertCircle,
   CheckCircle2,
   Copy,
+  ExternalLink,
   Github,
   Linkedin,
   Mail,
@@ -12,19 +12,22 @@ import {
   Phone,
   Send,
 } from 'lucide-react'
-import { portfolioData } from '../data/portfolio'
+import { usePortfolio } from '../context/PortfolioContext'
+import { api } from '../services/api'
 import { usePrefersReducedMotion } from '../hooks/useReducedMotion'
 import SectionHeading from './SectionHeading'
 
 export default function Contact({ onNotify }) {
+  const { profile, experience } = usePortfolio()
   const reducedMotion = usePrefersReducedMotion()
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState({ type: 'idle', message: '' })
   const [submitting, setSubmitting] = useState(false)
 
-  const { serviceId, templateId, publicKey } = portfolioData.emailConfig
-  const isEmailJsConfigured = Boolean(serviceId && templateId && publicKey)
+  if (!profile) return null
+
+  const currentExp = experience?.[0]
 
   const validate = () => {
     const nextErrors = {}
@@ -66,54 +69,25 @@ export default function Contact({ onNotify }) {
     e.preventDefault()
     if (!validate()) return
 
-    if (!isEmailJsConfigured) {
-      const targetEmail = portfolioData.socials.email
-      if (targetEmail) {
-        const subject = encodeURIComponent(form.subject.trim())
-        const body = encodeURIComponent(
-          `Hi Darshan,\n\n${form.message.trim()}\n\n---\nFrom: ${form.name.trim()}\nEmail: ${form.email.trim()}`
-        )
-        window.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`
-        setStatus({
-          type: 'success',
-          message: `Your email app has been opened to send this message directly to ${targetEmail}.`,
-        })
-        setForm({ name: '', email: '', subject: '', message: '' })
-      } else {
-        setStatus({
-          type: 'error',
-          message: 'No recipient email or EmailJS credentials are configured yet.',
-        })
-      }
-      return
-    }
-
     setSubmitting(true)
     setStatus({ type: 'idle', message: '' })
 
     try {
-      await emailjs.send(
-        serviceId,
-        templateId,
-        {
-          from_name: form.name,
-          from_email: form.email,
-          subject: form.subject,
-          message: form.message,
-        },
-        { publicKey }
-      )
+      const res = await api.post('/api/contact', {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        subject: form.subject.trim(),
+        message: form.message.trim(),
+      })
       setStatus({
         type: 'success',
-        message: 'Thank you! Your message has been sent successfully.',
+        message: res?.message || 'Thank you! Your message has been sent successfully.',
       })
       setForm({ name: '', email: '', subject: '', message: '' })
     } catch (err) {
       setStatus({
         type: 'error',
-        message:
-          err?.text ||
-          'Failed to send message via EmailJS. Verify your service/template/public key configuration.',
+        message: err?.message || 'Unable to send message right now. Please try again.',
       })
     } finally {
       setSubmitting(false)
@@ -121,7 +95,7 @@ export default function Contact({ onNotify }) {
   }
 
   return (
-    <section id="contact" className="py-20 sm:py-24 relative">
+    <section id="contact" className="cms-section relative">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Contact"
@@ -130,7 +104,6 @@ export default function Contact({ onNotify }) {
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left: Info & Socials */}
           <motion.div
             initial={reducedMotion ? false : { opacity: 0, x: -18 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -138,13 +111,13 @@ export default function Contact({ onNotify }) {
             transition={{ duration: 0.4 }}
             className="lg:col-span-5 space-y-5"
           >
-            <div className="glass-card glow-border rounded-3xl p-6 sm:p-8 space-y-5">
+            <div className="glass-card glow-border cms-radius-card p-6 sm:p-8 space-y-5">
               <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white">
-                Connect with {portfolioData.shortName}
+                Connect with {profile.shortName}
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Currently based in {portfolioData.location} and working as a{' '}
-                {portfolioData.experience[0].role} at {portfolioData.experience[0].company}.
+                Currently based in {profile.location}
+                {currentExp ? ` and working as a ${currentExp.role} at ${currentExp.company}` : ''}.
               </p>
 
               <div className="space-y-3 pt-2 text-sm">
@@ -154,32 +127,28 @@ export default function Contact({ onNotify }) {
                   </div>
                   <div>
                     <div className="text-xs text-slate-500 dark:text-slate-400">Location</div>
-                    <div className="font-medium">{portfolioData.location}</div>
+                    <div className="font-medium">{profile.location}</div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 text-slate-700 dark:text-slate-200">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-500">
-                    <Mail className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">Direct Email</div>
-                    {portfolioData.socials.email ? (
+                {profile.socials?.email && (
+                  <div className="flex items-center gap-3 text-slate-700 dark:text-slate-200">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-500">
+                      <Mail className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400">Direct Email</div>
                       <a
-                        href={`mailto:${portfolioData.socials.email}`}
+                        href={`mailto:${profile.socials.email}`}
                         className="font-medium hover:text-cyan-400 transition-colors"
                       >
-                        {portfolioData.socials.email}
+                        {profile.socials.email}
                       </a>
-                    ) : (
-                      <div className="font-mono text-xs text-slate-500 dark:text-slate-400">
-                        Configure socials.email in portfolio.js
-                      </div>
-                    )}
+                    </div>
                   </div>
-                </div>
+                )}
 
-                {portfolioData.socials.phone && (
+                {profile.socials?.phone && (
                   <div className="flex items-center gap-3 text-slate-700 dark:text-slate-200">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/15 text-blue-500">
                       <Phone className="h-4 w-4" />
@@ -187,21 +156,20 @@ export default function Contact({ onNotify }) {
                     <div>
                       <div className="text-xs text-slate-500 dark:text-slate-400">Mobile</div>
                       <a
-                        href={`tel:${portfolioData.socials.phone.replace(/\s+/g, '')}`}
+                        href={`tel:${profile.socials.phone.replace(/\s+/g, '')}`}
                         className="font-medium hover:text-cyan-400 transition-colors"
                       >
-                        {portfolioData.socials.phone}
+                        {profile.socials.phone}
                       </a>
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Social Links */}
               <div className="pt-4 border-t border-slate-200/70 dark:border-slate-800 flex flex-wrap gap-2.5">
-                {portfolioData.socials.githubUrl ? (
+                {profile.socials?.githubUrl && (
                   <a
-                    href={portfolioData.socials.githubUrl}
+                    href={profile.socials.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 px-4 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:border-purple-500/60 transition-colors"
@@ -209,11 +177,11 @@ export default function Contact({ onNotify }) {
                     <Github className="h-4 w-4" />
                     GitHub
                   </a>
-                ) : null}
+                )}
 
-                {portfolioData.socials.linkedinUrl ? (
+                {profile.socials?.linkedinUrl && (
                   <a
-                    href={portfolioData.socials.linkedinUrl}
+                    href={profile.socials.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 px-4 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:border-blue-500/60 transition-colors"
@@ -221,29 +189,30 @@ export default function Contact({ onNotify }) {
                     <Linkedin className="h-4 w-4" />
                     LinkedIn
                   </a>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onNotify?.('Add your LinkedIn URL in src/data/portfolio.js under socials.linkedinUrl.')
-                    }
-                    className="inline-flex items-center gap-2 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-medium text-slate-500 dark:text-slate-400 hover:border-blue-500/60 transition-colors"
-                  >
-                    <Linkedin className="h-4 w-4" />
-                    Add LinkedIn URL
-                  </button>
                 )}
+
+                {(profile.socials?.otherLinks || []).map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 px-4 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:border-cyan-500/60 transition-colors"
+                  >
+                    <span>{link.label}</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                ))}
               </div>
             </div>
           </motion.div>
 
-          {/* Right: Contact Form */}
           <motion.div
             initial={reducedMotion ? false : { opacity: 0, x: 18 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.4 }}
-            className="lg:col-span-7 glass-card-strong glow-border rounded-3xl p-6 sm:p-8"
+            className="lg:col-span-7 glass-card-strong glow-border cms-radius-card p-6 sm:p-8"
           >
             <form onSubmit={handleSubmit} noValidate className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -262,9 +231,7 @@ export default function Contact({ onNotify }) {
                     placeholder="Your full name"
                     className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-950/70 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-purple-500 focus:outline-none"
                   />
-                  {errors.name && (
-                    <p className="mt-1.5 text-xs text-rose-500">{errors.name}</p>
-                  )}
+                  {errors.name && <p className="mt-1.5 text-xs text-rose-500">{errors.name}</p>}
                 </div>
 
                 <div>
@@ -282,9 +249,7 @@ export default function Contact({ onNotify }) {
                     placeholder="you@example.com"
                     className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-950/70 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-purple-500 focus:outline-none"
                   />
-                  {errors.email && (
-                    <p className="mt-1.5 text-xs text-rose-500">{errors.email}</p>
-                  )}
+                  {errors.email && <p className="mt-1.5 text-xs text-rose-500">{errors.email}</p>}
                 </div>
               </div>
 
@@ -303,9 +268,7 @@ export default function Contact({ onNotify }) {
                   placeholder="Project inquiry, collaboration, or hello"
                   className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-950/70 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-purple-500 focus:outline-none"
                 />
-                {errors.subject && (
-                  <p className="mt-1.5 text-xs text-rose-500">{errors.subject}</p>
-                )}
+                {errors.subject && <p className="mt-1.5 text-xs text-rose-500">{errors.subject}</p>}
               </div>
 
               <div>
@@ -323,9 +286,7 @@ export default function Contact({ onNotify }) {
                   placeholder="Tell me a little about what you're looking to build or discuss..."
                   className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-950/70 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-purple-500 focus:outline-none resize-y"
                 />
-                {errors.message && (
-                  <p className="mt-1.5 text-xs text-rose-500">{errors.message}</p>
-                )}
+                {errors.message && <p className="mt-1.5 text-xs text-rose-500">{errors.message}</p>}
               </div>
 
               {status.type !== 'idle' && (
@@ -334,9 +295,7 @@ export default function Contact({ onNotify }) {
                   className={`flex items-start gap-2.5 rounded-2xl border p-3.5 text-xs sm:text-sm ${
                     status.type === 'success'
                       ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-200'
-                      : status.type === 'error'
-                      ? 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-200'
-                      : 'border-cyan-500/40 bg-cyan-500/10 text-cyan-800 dark:text-cyan-200'
+                      : 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-200'
                   }`}
                 >
                   {status.type === 'success' ? (
@@ -352,7 +311,7 @@ export default function Contact({ onNotify }) {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-500 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_10px_28px_-8px_rgba(124,58,237,0.5)] hover:opacity-95 disabled:opacity-60 transition-opacity"
+                  className="inline-flex items-center gap-2 rounded-2xl cms-gradient-bg px-6 py-3.5 text-sm font-semibold text-white shadow-[0_10px_28px_-8px_rgba(124,58,237,0.5)] hover:opacity-95 disabled:opacity-60 transition-opacity"
                 >
                   <Send className="h-4 w-4" />
                   <span>{submitting ? 'Sending...' : 'Send Message'}</span>

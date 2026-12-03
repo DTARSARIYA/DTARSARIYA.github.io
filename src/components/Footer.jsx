@@ -1,7 +1,12 @@
 import { ArrowUp, Github, Linkedin, Sparkles } from 'lucide-react'
-import { portfolioData } from '../data/portfolio'
+import { usePortfolio } from '../context/PortfolioContext'
 
 export default function Footer({ onBrandSecretClick, onNotify }) {
+  const { profile, settings, orderedSections } = usePortfolio()
+
+  const navLinks = orderedSections.filter((s) => s.visible !== false)
+  const logoText = settings?.logoText || profile?.brandLogo || 'DT.'
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -12,7 +17,6 @@ export default function Footer({ onBrandSecretClick, onNotify }) {
 
   return (
     <footer className="relative border-t border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-[#04060e]/80 backdrop-blur-xl">
-      {/* Animated decorative gradient hairline */}
       <div
         className="h-[2px] w-full bg-gradient-to-r from-transparent via-purple-500 via-blue-500 to-transparent opacity-60"
         aria-hidden="true"
@@ -20,7 +24,6 @@ export default function Footer({ onBrandSecretClick, onNotify }) {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-          {/* Brand */}
           <div className="space-y-2">
             <button
               type="button"
@@ -28,19 +31,20 @@ export default function Footer({ onBrandSecretClick, onNotify }) {
               title="Click 5 times for an Easter Egg"
               className="inline-flex items-center gap-2.5 font-display text-xl font-bold"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-purple-500/40 bg-purple-500/10 bg-gradient-to-r from-purple-500 via-blue-500 to-cyan-400 bg-clip-text text-transparent">
-                {portfolioData.brandLogo}
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-purple-500/40 bg-purple-500/10 cms-gradient-text">
+                {logoText}
               </span>
-              <span className="text-slate-900 dark:text-white">{portfolioData.name}</span>
+              <span className="text-slate-900 dark:text-white">
+                {profile?.name || 'Darshan Tarsariya'}
+              </span>
             </button>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-              {portfolioData.title} • {portfolioData.location}
+              {profile?.title || 'Full Stack Web Developer'} • {profile?.location || 'India'}
             </p>
           </div>
 
-          {/* Quick Navigation */}
           <nav aria-label="Footer Navigation" className="flex flex-wrap gap-x-5 gap-y-2">
-            {portfolioData.navLinks.map((link) => (
+            {navLinks.map((link) => (
               <a
                 key={link.id}
                 href={`#${link.id}`}
@@ -55,11 +59,10 @@ export default function Footer({ onBrandSecretClick, onNotify }) {
             ))}
           </nav>
 
-          {/* Socials & Back to Top */}
           <div className="flex items-center gap-2.5">
-            {portfolioData.socials.githubUrl && (
+            {profile?.socials?.githubUrl && (
               <a
-                href={portfolioData.socials.githubUrl}
+                href={profile.socials.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
@@ -69,13 +72,13 @@ export default function Footer({ onBrandSecretClick, onNotify }) {
               </a>
             )}
             <a
-              href={portfolioData.socials.linkedinUrl || '#linkedin'}
-              target={portfolioData.socials.linkedinUrl ? '_blank' : undefined}
-              rel={portfolioData.socials.linkedinUrl ? 'noopener noreferrer' : undefined}
+              href={profile?.socials?.linkedinUrl || '#linkedin'}
+              target={profile?.socials?.linkedinUrl ? '_blank' : undefined}
+              rel={profile?.socials?.linkedinUrl ? 'noopener noreferrer' : undefined}
               onClick={(e) => {
-                if (!portfolioData.socials.linkedinUrl) {
+                if (!profile?.socials?.linkedinUrl) {
                   e.preventDefault()
-                  onNotify?.('Configure LinkedIn URL in src/data/portfolio.js')
+                  onNotify?.('LinkedIn URL is not configured yet.')
                 }
               }}
               aria-label="LinkedIn"
@@ -97,7 +100,10 @@ export default function Footer({ onBrandSecretClick, onNotify }) {
         </div>
 
         <div className="mt-8 pt-6 border-t border-slate-200/70 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-          <p>&copy; {new Date().getFullYear()} {portfolioData.name}. Built with React.js, Vite &amp; Framer Motion.</p>
+          <p>
+            &copy; {new Date().getFullYear()} {profile?.name || 'Darshan Tarsariya'}. Built with
+            React.js, Vite &amp; Framer Motion.
+          </p>
           <p className="inline-flex items-center gap-1.5 font-mono text-[11px]">
             <Sparkles className="h-3 w-3 text-purple-400" />
             Hint: Press <kbd className="rounded border border-slate-300 dark:border-slate-700 px-1">Ctrl+K</kbd> or try Konami Code

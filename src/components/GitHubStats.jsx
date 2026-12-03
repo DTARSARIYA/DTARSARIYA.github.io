@@ -11,12 +11,11 @@ import {
   RefreshCw,
   Star,
 } from 'lucide-react'
-import { portfolioData } from '../data/portfolio'
-import { projectsData } from '../data/projects'
+import { usePortfolio } from '../context/PortfolioContext'
 import { usePrefersReducedMotion } from '../hooks/useReducedMotion'
 import SectionHeading from './SectionHeading'
 
-const CACHE_TTL_MS = 20 * 60 * 1000 // 20 minutes
+const CACHE_TTL_MS = 20 * 60 * 1000
 const inFlightRequests = new Map()
 
 function readCache(username) {
@@ -63,9 +62,7 @@ async function fetchGitHubBundle(username) {
     ])
 
     if (userRes.status === 404) {
-      throw new Error(
-        `GitHub user "@${username}" was not found. Update socials.githubUsername in src/data/portfolio.js.`
-      )
+      throw new Error(`GitHub user "@${username}" was not found.`)
     }
 
     if (userRes.status === 403 || reposRes.status === 403) {
@@ -92,7 +89,6 @@ async function fetchGitHubBundle(username) {
     const profile = await userRes.json()
     const repos = reposRes.ok ? await reposRes.json() : []
 
-    // Fetch public events only if core calls succeeded (skip extra call if low on remaining quota)
     let events = []
     const remaining = Number(userRes.headers.get('X-RateLimit-Remaining') ?? 10)
     if (remaining > 5) {
@@ -124,7 +120,8 @@ async function fetchGitHubBundle(username) {
 }
 
 export default function GitHubStats() {
-  const username = portfolioData.socials.githubUsername?.trim() || ''
+  const { profile: cmsProfile, projects } = usePortfolio()
+  const username = cmsProfile?.socials?.githubUsername?.trim() || ''
   const [profile, setProfile] = useState(null)
   const [repos, setRepos] = useState([])
   const [events, setEvents] = useState([])
@@ -136,7 +133,7 @@ export default function GitHubStats() {
   const loadGitHub = useCallback(
     async ({ forceRefresh = false } = {}) => {
       if (!username) {
-        setError('No GitHub username configured in src/data/portfolio.js.')
+        setError('No GitHub username configured in Admin Social Links.')
         return
       }
 
@@ -169,7 +166,6 @@ export default function GitHubStats() {
         writeCache(username, data)
       } catch (err) {
         if (cached) {
-          // Keep showing last verified cached snapshot instead of losing data
           setProfile(cached.profile)
           setRepos(cached.repos || [])
           setEvents(cached.events || [])
@@ -194,13 +190,13 @@ export default function GitHubStats() {
   )
 
   useEffect(() => {
-    loadGitHub({ forceRefresh: false })
-  }, [loadGitHub])
+    if (username) loadGitHub({ forceRefresh: false })
+  }, [username, loadGitHub])
 
-  const fallbackRepoLinks = projectsData.filter((p) => p.githubUrl)
+  const fallbackRepoLinks = (projects || []).filter((p) => p.githubUrl)
 
   return (
-    <section id="github" className="py-20 sm:py-24 relative">
+    <section id="github" className="cms-section relative">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-12">
           <SectionHeading
@@ -234,7 +230,6 @@ export default function GitHubStats() {
           </div>
         </div>
 
-        {/* Loading Skeletons */}
         {loading && (
           <div className="space-y-6" aria-label="Loading GitHub repositories">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -257,46 +252,39 @@ export default function GitHubStats() {
           </div>
         )}
 
-        {/* Honest Error / Fallback UI when rate-limited & no cache yet */}
         {!loading && error && (
           <div className="space-y-6">
-            <div className="glass-card glow-border rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="glass-card glow-border cms-radius-card p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-start gap-3.5">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-500">
                   <AlertCircle className="h-5 w-5" />
                 </div>
                 <div>
                   <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white">
-                    GitHub Live Stats Temporarily Rate-Limited
+                    GitHub Live Stats Temporarily Unavailable
                   </h3>
-                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                    {error}
-                  </p>
-                  <p className="mt-1.5 font-mono text-xs text-slate-500 dark:text-slate-400">
-                    Responses are automatically cached for 20 minutes once loaded to prevent hitting GitHub&apos;s limit.
-                  </p>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{error}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => loadGitHub({ forceRefresh: true })}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-4 py-2 text-xs font-semibold text-white hover:opacity-95 shrink-0"
+                className="inline-flex items-center gap-2 rounded-xl cms-gradient-bg px-4 py-2 text-xs font-semibold text-white hover:opacity-95 shrink-0"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Try Again
               </button>
             </div>
 
-            {/* Verified Static Fallback Links (no fabricated stats) */}
             {fallbackRepoLinks.length > 0 && (
               <div className="space-y-3">
                 <p className="font-mono text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Direct Repository Links (Live metrics resume after rate-limit reset)
+                  Direct Repository Links
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                   {fallbackRepoLinks.map((proj) => (
                     <a
-                      key={proj.id}
+                      key={proj._id || proj.id}
                       href={proj.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -317,7 +305,7 @@ export default function GitHubStats() {
                         </p>
                       </div>
                       <div className="mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
-                        <span>{proj.techStack.slice(0, 2).join(' • ')}</span>
+                        <span>{(proj.techStack || []).slice(0, 2).join(' • ')}</span>
                         <span className="text-cyan-500">GitHub →</span>
                       </div>
                     </a>
@@ -328,7 +316,6 @@ export default function GitHubStats() {
           </div>
         )}
 
-        {/* Live / Cached Data View */}
         {!loading && !error && profile && (
           <div className="space-y-8">
             {cachedNote && (
@@ -338,7 +325,6 @@ export default function GitHubStats() {
               </div>
             )}
 
-            {/* Real Profile Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="glass-card rounded-2xl p-5 flex items-center gap-4">
                 <img
@@ -379,7 +365,6 @@ export default function GitHubStats() {
               </div>
             </div>
 
-            {/* Public Repositories Grid */}
             {repos.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {repos.map((repo, idx) => (
@@ -434,7 +419,6 @@ export default function GitHubStats() {
               </div>
             )}
 
-            {/* Recent Public Contribution Activity */}
             {events.length > 0 && (
               <div className="glass-card rounded-2xl p-5 sm:p-6">
                 <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-purple-600 dark:text-cyan-300 mb-3">

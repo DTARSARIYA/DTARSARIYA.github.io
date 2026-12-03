@@ -37,6 +37,7 @@ jobs:
       - name: Build production bundle
         env:
           VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
         run: |
           BASE_CLEAN="${VITE_BASE_PATH/\/\///}"
           VITE_BASE_PATH="$BASE_CLEAN" npm run build

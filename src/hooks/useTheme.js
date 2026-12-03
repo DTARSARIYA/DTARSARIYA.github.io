@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 export function useTheme() {
   const [theme, setTheme] = useState(() => {
@@ -15,12 +15,25 @@ export function useTheme() {
     } else {
       root.classList.remove('dark')
     }
-    window.localStorage.setItem('dt-portfolio-theme', theme)
   }, [theme])
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
-  }
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark'
+      window.localStorage.setItem('dt-portfolio-theme', next)
+      window.localStorage.setItem('dt-portfolio-theme-user', '1')
+      return next
+    })
+  }, [])
 
-  return { theme, setTheme, toggleTheme }
+  const syncDefaultTheme = useCallback((defaultTheme) => {
+    if (defaultTheme !== 'light' && defaultTheme !== 'dark') return
+    const hasUserOverride = window.localStorage.getItem('dt-portfolio-theme-user') === '1'
+    if (!hasUserOverride) {
+      setTheme(defaultTheme)
+      window.localStorage.setItem('dt-portfolio-theme', defaultTheme)
+    }
+  }, [])
+
+  return { theme, setTheme, toggleTheme, syncDefaultTheme }
 }

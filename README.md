@@ -1,36 +1,72 @@
-# Darshan Tarsariya — Developer Portfolio
+# Darshan Tarsariya — Dynamic Portfolio CMS
 
-A modern, responsive developer portfolio built with **React.js**, **Vite**, **Tailwind CSS**, **Framer Motion**, **GSAP**, and **Lucide Icons**.
+A full-stack **Dynamic Portfolio CMS** with a React 19 + Vite + Tailwind CSS public portfolio and a protected single-admin dashboard powered by Node.js, Express 5, and MongoDB.
 
-## Features
+## Architecture
 
-- **Hero & 3D Interactive Developer Card**: Typing animation, availability status badge, and mouse-reactive 3D tilt profile card.
-- **About & Experience Timeline**: Education (BCA at Sutex Bank College of Computer Applications & Science), career goals, development interests, and Web Developer Intern timeline at Firevy.co.
-- **Interactive Skills Section**: Categorized skills (Frontend, Backend, Database, Tools) with transparent stage labels (*Beginner*, *Learning*, *Familiar*, *Practical Experience*)—no fabricated percentages.
-- **Featured Projects**: Filterable and searchable project cards (Cortex Pay, Habit Tracker, Personal Landing Page) with architecture previews and detail modals.
-- **Live GitHub Integration**: Fetches public profile, repositories, and recent activity via the GitHub REST API with skeletons and fallback handling.
-- **Command Palette (`Ctrl + K` / `Cmd + K`)**: Keyboard-accessible navigation, theme switching, resume access, and quick actions.
-- **Additional Polish**: Dark/Light theme toggle, scroll progress bar, loading screen, reduced-motion support, 404 route, and Easter egg interactions.
+- **Frontend (`D:\portfolio\src`)**:
+  - Public Portfolio (`/`) dynamically hydrated from `GET /api/portfolio`
+  - Protected Single-Admin Dashboard (`/admin/login` and `/admin`)
+  - Theme customization (colors, typography, border radius, section spacing, dark/light default, animations toggle) and section visibility/reordering
+- **Backend (`D:\portfolio\server\src`)**:
+  - Single-admin JWT authentication with HTTP-only cookies (`SameSite=None; Secure` in production for cross-origin support), CSRF protection, and login/contact rate limiting
+  - Mongoose models: `Admin`, `Profile`, `Education`, `Project`, `Skill`, `Experience`, `ContactMessage`, `SiteSettings`
+  - Public APIs (`GET /api/health`, `GET /api/portfolio`, `GET /api/projects`, `GET /api/skills`, `GET /api/experience`, `POST /api/contact`)
+  - Protected Admin APIs (`GET /api/admin/dashboard`, `GET/PUT /api/admin/profile`, CRUD for `education`, `projects`, `skills`, `experience`, `messages`, `settings`, and `POST /api/admin/upload`)
+  - Automatic idempotent initial admin creation (`ensureInitialAdmin`) and portfolio seeding (`seedPortfolioIfEmpty`)
 
-## Configuration
+---
 
-All personal information, links, and projects are centralized:
+## Local Development Setup
 
-- `src/data/portfolio.js` — Personal info, availability status, Firevy.co internship timeline, GitHub username, LinkedIn URL, email, and resume URL.
-- `src/data/projects.js` — Project descriptions, tech stack, screenshots, GitHub repo URLs, and live demo URLs.
-- `src/data/skills.js` — Categorized skills and honest experience stage labels.
-- `.env` (copied from `.env.example`) — EmailJS credentials (`VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_ID`, `VITE_EMAILJS_PUBLIC_KEY`).
+### 1. Backend (`D:\portfolio\server`)
+1. Copy `server/.env.example` to `server/.env` and fill in your local values.
+2. Start MongoDB locally, then run:
+   ```bash
+   cd server
+   npm install
+   node src/scripts/createAdmin.js
+   npm run dev
+   ```
+   Backend runs on `http://localhost:5000`.
 
-## Development
-
+### 2. Frontend (`D:\portfolio`)
 ```bash
 npm install
 npm run dev
 ```
+Frontend runs on `http://localhost:5173` and proxies `/api` and `/uploads` to `http://localhost:5000`.
 
-## Production Build
+---
 
-```bash
-npm run build
-npm run preview
-```
+## Production Deployment (Render + MongoDB Atlas + GitHub Pages)
+
+### 1. MongoDB Atlas
+1. Create a free M0 cluster in [MongoDB Atlas](https://www.mongodb.com/cloud/atlas).
+2. Create a database user and allow network access (`0.0.0.0/0` for Render dynamic IPs).
+3. Copy your `mongodb+srv://...` connection string as `MONGO_URI`.
+
+### 2. Deploy Backend on Render
+A `render.yaml` Blueprint is included at the repository root:
+- **Root Directory**: `server`
+- **Build Command**: `npm install`
+- **Start Command**: `npm start`
+- **Health Check Path**: `/api/health`
+
+Configure these **Environment Variables** in Render (never commit secret values):
+- `NODE_ENV` = `production`
+- `CLIENT_URL` = `https://dtarsariya.github.io`
+- `MONGO_URI` = *(your MongoDB Atlas connection string)*
+- `JWT_SECRET` = *(long random secret string)*
+- `JWT_EXPIRES_IN` = `1d`
+- `ADMIN_NAME` = *(your admin display name)*
+- `ADMIN_EMAIL` = *(your admin login email)*
+- `ADMIN_PASSWORD` = *(strong admin password, min 6 chars)*
+
+### 3. Connect GitHub Pages Frontend to Render
+1. In your GitHub repository → **Settings → Secrets and variables → Actions → Variables**, create a **Variable** named:
+   - `VITE_API_URL` = `https://<your-render-service>.onrender.com` *(no trailing slash)*
+2. Re-run the **Deploy Portfolio to GitHub Pages** workflow in the **Actions** tab so the live frontend builds with your Render API URL.
+
+> [!NOTE]
+> Render's free tier uses an ephemeral filesystem for `server/uploads/`. Uploaded files during runtime reset on container redeploys unless a Render Persistent Disk is attached.

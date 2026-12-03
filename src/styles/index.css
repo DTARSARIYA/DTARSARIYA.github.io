@@ -16,6 +16,9 @@
   --accent-blue: #2563eb;
   --accent-cyan: #0891b2;
   --grid-color: rgba(15, 23, 42, 0.045);
+  --font-display: 'Space Grotesk';
+  --cms-section-py: 5.5rem;
+  --cms-card-radius: 1.5rem;
 }
 
 .dark {
@@ -53,7 +56,7 @@
   }
 
   h1, h2, h3, h4, .font-display {
-    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-family: var(--font-display), system-ui, sans-serif;
   }
 
   code, pre, .font-mono {
@@ -101,13 +104,41 @@
   inset: -1px;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.5), rgba(59, 130, 246, 0.35), rgba(34, 211, 238, 0.45));
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue), var(--accent-cyan));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
   opacity: 0.45;
   transition: opacity 0.3s ease;
+}
+
+.cms-section {
+  padding-top: var(--cms-section-py, 5.5rem);
+  padding-bottom: var(--cms-section-py, 5.5rem);
+}
+
+.cms-radius-card {
+  border-radius: var(--cms-card-radius, 1.5rem) !important;
+}
+
+.cms-gradient-text {
+  background-image: linear-gradient(90deg, var(--accent-purple), var(--accent-blue), var(--accent-cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.cms-gradient-bg {
+  background-image: linear-gradient(90deg, var(--accent-purple), var(--accent-blue), var(--accent-cyan));
+}
+
+html[data-cms-no-motion="true"] *,
+html[data-cms-no-motion="true"] *::before,
+html[data-cms-no-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
 }
 
 .glow-border:hover::before {

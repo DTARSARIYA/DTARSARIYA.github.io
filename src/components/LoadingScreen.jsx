@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { usePrefersReducedMotion } from '../hooks/useReducedMotion'
-import { portfolioData } from '../data/portfolio'
+import { usePortfolio } from '../context/PortfolioContext'
 
 export default function LoadingScreen({ onComplete }) {
-  const [visible, setVisible] = useState(true)
+  const { profile, settings } = usePortfolio()
+  const [visible, setVisible] = useState(
+    () => typeof window !== 'undefined' && !window.location.pathname.includes('/admin')
+  )
   const reducedMotion = usePrefersReducedMotion()
+  const logoText = settings?.logoText || profile?.brandLogo || 'DT.'
 
   useEffect(() => {
     const duration = reducedMotion ? 150 : 750
@@ -33,8 +37,8 @@ export default function LoadingScreen({ onComplete }) {
               transition={{ duration: 0.35, ease: 'easeOut' }}
               className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-purple-500/40 bg-slate-900/80 shadow-[0_0_40px_rgba(139,92,246,0.3)]"
             >
-              <span className="font-display text-3xl font-bold tracking-tight bg-gradient-to-r from-purple-400 via-blue-400 to-cyan-300 bg-clip-text text-transparent">
-                {portfolioData.brandLogo}
+              <span className="font-display text-3xl font-bold tracking-tight cms-gradient-text">
+                {logoText}
               </span>
             </motion.div>
 
