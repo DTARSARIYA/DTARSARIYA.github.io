@@ -25,6 +25,11 @@ export default function AdminLogin() {
       return
     }
 
+    if (import.meta.env.PROD && !import.meta.env.VITE_API_URL) {
+      setError('Backend API URL (VITE_API_URL) is not configured in hosting environment variables yet.')
+      return
+    }
+
     setSubmitting(true)
     try {
       await login(email.trim(), password)
